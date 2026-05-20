@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Micro-Finance & Tontine</title>
+    <style>
+        :root {
+            --primary: #2ecc71;
+            --dark: #2c3e50;
+            --light: #f8f9fa;
+            --accent: #9b59b6;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #eef2f3;
+            margin: 0;
+            padding: 15px;
+            color: var(--dark);
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1, h2, h3 {
+            text-align: center;
+            color: var(--dark);
+            margin-top: 0;
+        }
+
+        .tontine-card {
+            background: var(--dark);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input[type="text"], input[type="tel"] {
+            width: 100%;
+            padding: 10px;
+            box-sizing: border-box;
+            border: 2px solid #bdc3c7;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:active {
+            background-color: #27ae60;
+        }
+
+        .secondary-btn {
+            background-color: #e67e22;
+            margin-top: 10px;
+        }
+
+        .secondary-btn:active {
+            background-color: #d35400;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            background: var(--light);
+            padding: 10px;
+            margin-bottom: 5px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            border-left: 4px solid var(--primary);
+        }
+
+        .gagnant-box {
+            background: #f1c40f;
+            color: var(--dark);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            margin-top: 15px;
+            display: none;
+            font-size: 18px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Style pour la nouvelle zone Historique */
+        .historique-box {
+            margin-top: 25px;
+            background: #fdfefe;
+            border: 2px dashed var(--accent);
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .historique-item {
+            background: #f4ecf7;
+            border-left: 4px solid var(--accent);
+            padding: 8px 12px;
+            margin-bottom: 6px;
+            border-radius: 4px;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Ma Micro-Finance 💰</h1>
+    
+    <div class="tontine-card">
+        <h2 id="tontine-nom" style="color: #2ecc71; font-size: 18px; margin-bottom: 10px;">Tontine Spéciale Étudiants</h2>
+        <p style="margin: 5px 0;">Mise : <b>10 000</b> FCFA</p>
+        <p style="margin: 5px 0;">Éligibles pour le tirage : <span id="tontine-restants" style="color: #f1c40f; font-weight: bold;">3</span> personnes</p>
+    </div>
+
+    <h2>✍️ Inscription Membre</h2>
+    <div class="form-group">
+        <label>Nom complet :</label>
+        <input type="text" id="nom" placeholder="Ex: Stephane Mekobe">
+    </div>
+    <div class="form-group">
+        <label>Téléphone :</label>
+        <input type="tel" id="telephone" placeholder="Ex: +23560000000">
+    </div>
+    <button onclick="ajouterMembre()">Enregistrer le membre</button>
+
+    <hr style="margin: 25px 0; border: 0; border-top: 1px solid #ccc;">
+
+    <h2>🎲 Tirage & Gestion</h2>
+    <button class="secondary-btn" onclick="lancerTirage()">🎉 Lancer le Tirage au Sort</button>
+    
+    <div id="zone-gagnant" class="gagnant-box"></div>
+
+    <h3 style="text-align: left; margin-top: 20px;">👥 Membres de la tontine :</h3>
+    <ul id="liste-membres"></ul>
+
+    <div class="historique-box">
+        <h3 style="color: var(--accent); margin-bottom: 10px;">📜 Historique des Gains</h3>
+        <div id="liste-historique">
+            <p id="aucun-tirage" style="text-align: center; color: #7f8c8d; font-style: italic; margin: 5px 0;">Aucun tirage effectué pour le moment.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- BASE DE DONNÉES SIMULÉE ---
+    let membres = [
+        { id: 1, nom: "Stéphane", telephone: "+23564972355" },
+        { id: 2, nom: "Djemila", telephone: "+23562551659" },
+        { id: 3, nom: "Prince", telephone: "+23566112233" }
+    ];
+
+    let tontine = {
+        mise: 10000,
+        beneficiaires_restants: [1, 2, 3],
+        historique_tours: [] // Stocke les anciens gagnants
+    };
+
+    // Mettre à jour l'affichage de l'interface
+    function rafraichirAffichage() {
+        // 1. Liste des membres
+        const liste = document.getElementById('liste-membres');
+        liste.innerHTML = "";
+        membres.forEach(m => {
+            liste.innerHTML += `<li><span>👤 ${m.nom}</span> <i>${m.telephone}</i></li>`;
+        });
+
+        // 2. Nombre de bénéficiaires restants
+        document.getElementById('tontine-restants').innerText = tontine.beneficiaires_restants.length;
+
+        // 3. Historique des tours
+        const listeHist = document.getElementById('liste-historique');
+        const msgAucun = document.getElementById('aucun-tirage');
+
+        if (tontine.historique_tours.length > 0) {
+            if (msgAucun) msgAucun.style.display = "none";
+            
+            // On vide pour reconstruire proprement la liste
+            listeHist.innerHTML = ""; 
+            tontine.historique_tours.forEach(tour => {
+                listeHist.innerHTML += `
+                    <div class="historique-item">
+                        <span><b>Tour ${tour.numero} :</b> 👑 ${tour.gagnant}</span>
+                        <span style="color: #27ae60; font-weight:bold;">+ ${tour.montant.toLocaleString()} FCFA</span>
+                    </div>`;
+            });
+        }
+    }
+
+    // Ajouter un membre
+    function ajouterMembre() {
+        const nomInput = document.getElementById('nom');
+        const telInput = document.getElementById('telephone');
+
+        if(nomInput.value.trim() === "" || telInput.value.trim() === "") {
+            alert("Veuillez remplir tous les champs !");
+            return;
+        }
+
+        let nouvelId = membres.length + 1;
+        let nouveauMembre = {
+            id: nouvelId,
+            nom: nomInput.value,
+            telephone: telInput.value
+        };
+
+        membres.push(nouveauMembre);
+        tontine.beneficiaires_restants.push(nouvelId); // Éligible pour les prochains tirages
+
+        nomInput.value = "";
+        telInput.value = "";
+
+        rafraichirAffichage();
+        alert("Membre inscrit avec succès !");
+    }
+
+    // Lancer le tirage
+    function lancerTirage() {
+        if(tontine.beneficiaires_restants.length === 0) {
+            alert("Le cycle est terminé ! Tout le monde a déjà bénéficié de la caisse.");
+            return;
+        }
+
+        // Tirage aléatoire
+        let indexAleatoire = Math.floor(Math.random() * tontine.beneficiaires_restants.length);
+        let gagnantId = tontine.beneficiaires_restants[indexAleatoire];
+
+        // Trouver les informations du gagnant
+        let gagnant = membres.find(m => m.id === gagnantId);
+        let montantCaisse = tontine.mise * membres.length;
+
+        // Retirer le gagnant du tirage
+        tontine.beneficiaires_restants.splice(indexAleatoire, 1);
+
+        // Ajouter le tour dans l'historique
+        let numeroTour = tontine.historique_tours.length + 1;
+        tontine.historique_tours.push({
+            numero: numeroTour,
+            gagnant: gagnant.nom,
+            montant: montantCaisse
+        });
+
+        // Afficher le flash du gagnant
+        const zoneGagnant = document.getElementById('zone-gagnant');
+        zoneGagnant.innerHTML = `👑 Tour ${numeroTour} : Félicitations à ${gagnant.nom} !<br>💰 Encaisse : ${montantCaisse.toLocaleString()} FCFA`;
+        zoneGagnant.style.display = "block";
+
+        rafraichirAffichage();
+    }
+
+    // Lancement de l'affichage initial
+    rafraichirAffichage();
+</script>
+
+</body>
+</html>
